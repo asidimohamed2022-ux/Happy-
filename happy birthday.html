@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Envelope</title>
+
+<style>
+    body{
+        margin:0;
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background:gold;
+        overflow:hidden;
+        font-family:Arial, sans-serif;
+        transition:background 1s;
+    }
+
+    .container{
+        text-align:center;
+        position:relative;
+        z-index:2;
+    }
+
+    /* Envelope */
+    .envelope{
+        width:260px;
+        height:180px;
+        background:#f5f5f5;
+        position:relative;
+        margin:auto;
+        border-radius:10px;
+        cursor:pointer;
+        transition:0.3s;
+        box-shadow:0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .envelope:hover{
+        transform:scale(1.03);
+    }
+
+    .flap{
+        position:absolute;
+        top:0;
+        left:0;
+        width:0;
+        height:0;
+        border-left:130px solid transparent;
+        border-right:130px solid transparent;
+        border-top:90px solid #d9d9d9;
+        transform-origin:top;
+        transition:1s;
+    }
+
+    .opened .flap{
+        transform:rotateX(180deg);
+    }
+
+    .clicks{
+        margin-top:20px;
+        font-size:28px;
+        color:white;
+        font-weight:bold;
+    }
+
+    /* Cake */
+    .cake{
+        display:none;
+        font-size:160px;
+        cursor:pointer;
+        animation:pop 1s ease;
+    }
+
+    @keyframes pop{
+        0%{
+            transform:scale(0);
+        }
+        100%{
+            transform:scale(1);
+        }
+    }
+
+    .message{
+        margin-top:20px;
+        font-size:50px;
+        color:white;
+        font-weight:bold;
+        min-height:60px;
+        text-shadow:3px 3px rgba(0,0,0,0.2);
+    }
+
+    .finalText{
+        margin-top:30px;
+        font-size:42px;
+        color:#ffffff;
+        font-weight:bold;
+        opacity:0;
+        transition:1s;
+        text-shadow:3px 3px rgba(0,0,0,0.3);
+    }
+
+    .showText{
+        opacity:1;
+    }
+
+    /* Falling particles */
+    .particle{
+        position:absolute;
+        top:-50px;
+        font-size:30px;
+        animation:fall linear forwards;
+        z-index:1;
+    }
+
+    @keyframes fall{
+        to{
+            transform:translateY(120vh) rotate(720deg);
+        }
+    }
+
+    /* Rising emojis */
+    .emoji{
+        position:absolute;
+        bottom:-50px;
+        font-size:40px;
+        animation:rise linear forwards;
+        z-index:1;
+    }
+
+    @keyframes rise{
+        to{
+            transform:translateY(-120vh);
+            opacity:0;
+        }
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="envelope" id="envelope">
+        <div class="flap"></div>
+    </div>
+
+    <div class="clicks" id="clickText">
+        Click the envelope 10 times
+    </div>
+
+    <div class="cake" id="cake">
+        🎂
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="finalText" id="finalText">
+        Now open the blue bag 💙
+    </div>
+
+</div>
+
+<script>
+
+const envelope = document.getElementById("envelope");
+const clickText = document.getElementById("clickText");
+const cake = document.getElementById("cake");
+const message = document.getElementById("message");
+const finalText = document.getElementById("finalText");
+
+let envelopeClicks = 0;
+let cakeClicks = 0;
+
+const words = [
+    "Happy",
+    "Birthday",
+    "Safrita",
+    "15Y"
+];
+
+envelope.addEventListener("click", () => {
+
+    envelopeClicks++;
+
+    let remaining = 10 - envelopeClicks;
+
+    if(envelopeClicks < 10){
+        clickText.innerText =
+            remaining + " clicks left";
+    }
+
+    if(envelopeClicks === 10){
+
+        envelope.classList.add("opened");
+        clickText.innerText = "Envelope Opened!";
+
+        setTimeout(() => {
+
+            envelope.style.display = "none";
+            clickText.style.display = "none";
+
+            cake.style.display = "block";
+
+            /* Change background to pink */
+            document.body.style.background = "#ff69b4";
+
+        }, 3000);
+    }
+});
+
+cake.addEventListener("click", () => {
+
+    if(cakeClicks < words.length){
+
+        if(message.innerText === ""){
+            message.innerText = words[cakeClicks];
+        }else{
+            message.innerText += " " + words[cakeClicks];
+        }
+
+        cakeClicks++;
+
+        if(cakeClicks === words.length){
+            startParty();
+        }
+    }
+});
+
+function startParty(){
+
+    const falling = ["🎉","✨","🎊","⭐"];
+    const rising = ["🎂","🥳","🎈","🎁","🍰"];
+
+    /* Falling particles */
+    for(let i = 0; i < 80; i++){
+
+        const particle = document.createElement("div");
+        particle.className = "particle";
+
+        particle.innerText =
+            falling[Math.floor(Math.random()*falling.length)];
+
+        particle.style.left =
+            Math.random() * window.innerWidth + "px";
+
+        particle.style.animationDuration =
+            (3 + Math.random()*3) + "s";
+
+        document.body.appendChild(particle);
+
+        setTimeout(() => {
+            particle.remove();
+        }, 7000);
+    }
+
+    /* Rising emojis */
+    for(let i = 0; i < 40; i++){
+
+        const emoji = document.createElement("div");
+        emoji.className = "emoji";
+
+        emoji.innerText =
+            rising[Math.floor(Math.random()*rising.length)];
+
+        emoji.style.left =
+            Math.random() * window.innerWidth + "px";
+
+        emoji.style.animationDuration =
+            (4 + Math.random()*3) + "s";
+
+        document.body.appendChild(emoji);
+
+        setTimeout(() => {
+            emoji.remove();
+        }, 7000);
+    }
+
+    /* Show final text after emojis disappear */
+    setTimeout(() => {
+
+        finalText.classList.add("showText");
+
+    }, 7500);
+}
+
+</script>
+
+</body>
+</html>
